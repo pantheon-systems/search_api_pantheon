@@ -77,8 +77,7 @@ trait QueryTrait {
   protected function runForceClean(): int {
     $server = $this->getPantheonSolrServer();
     $connector = $this->getPantheonSolrConnector();
-    $properties['status'] = TRUE;
-    $properties['read_only'] = FALSE;
+    $properties = ['status' => TRUE, 'read_only' => FALSE];
     foreach ($server->getIndexes($properties) as $index) {
       // We are sure this server is only available to this env so it is safe
       // to delete all of the server contents.
