@@ -43,6 +43,8 @@ class TestIndexAndQuery extends PantheonCommandBase {
    *
    * @command search-api-pantheon:test-index-and-query
    * @aliases sap-tiq
+   *
+   * @SuppressWarnings(PHPMD.StaticAccess)
    */
   public function testIndexAndQuery(): int {
     return $this->runTestIndexAndQuery(

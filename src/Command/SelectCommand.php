@@ -38,11 +38,11 @@ final class SelectCommand {
     #[Argument('The query to run')]
     string $query,
     #[Option(description: 'Output format', name: 'wt')]
-    string $wt = 'json',
+    string $writerType = 'json',
     #[Option(description: 'Number of rows to return', name: 'rows')]
     int $rows = 10,
     #[Option(description: 'Query fields', name: 'qf')]
-    string $qf = '',
+    string $queryFields = '',
     #[Option(description: 'Default search type', name: 'defType')]
     string $defType = 'edismax',
     #[Option(description: 'Do not output header', name: 'omitHeader')]
@@ -51,9 +51,9 @@ final class SelectCommand {
     string $fields = 'ss_search_api_id,ss_search_api_language,score,hash',
   ): int {
     $options = [
-      'wt' => $wt,
+      'wt' => $writerType,
       'rows' => $rows,
-      'qf' => $qf,
+      'qf' => $queryFields,
       'defType' => $defType,
       'omitHeader' => $omitHeader,
       'fields' => $fields,

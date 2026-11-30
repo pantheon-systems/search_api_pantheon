@@ -26,6 +26,8 @@ trait TestIndexAndQueryTrait {
    *
    * @return int
    *   0 on success, 1 on failure.
+   *
+   * @SuppressWarnings(PHPMD.StaticAccess)
    */
   protected function runTestIndexAndQuery(
     LoggerInterface $logger,
@@ -86,14 +88,9 @@ trait TestIndexAndQueryTrait {
       $logger->notice("Querying Solr for the indexed item...");
       $data = $this->getPantheonSolrConnector()->getLuke();
       $numDocs = $data['index']['numDocs'] ?? -1;
-      if ($numDocs === 1) {
-        $logger->notice('We got exactly 1 result ✅');
-      }
-      else {
-        $logger->notice('We did not get exactly 1 result ❌ (numDocs = {numDocs})', [
-          'numDocs' => $numDocs,
-        ]);
-      }
+      $logger->notice($numDocs === 1 ? 'We got exactly 1 result ✅' : 'We did not get exactly 1 result ❌ (numDocs = {numDocs})', [
+        'numDocs' => $numDocs,
+      ]);
     }
     catch (\Exception $e) {
       $logger->emergency('An exception occurred: {message}', [
