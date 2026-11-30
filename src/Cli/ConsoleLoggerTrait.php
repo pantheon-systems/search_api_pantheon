@@ -15,6 +15,8 @@ trait ConsoleLoggerTrait {
 
   /**
    * Returns a logger that writes to the console error output.
+   *
+   * @SuppressWarnings(PHPMD.StaticAccess)
    */
   protected function consoleLogger(OutputInterface $output): LoggerInterface {
     $errorOutput = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;

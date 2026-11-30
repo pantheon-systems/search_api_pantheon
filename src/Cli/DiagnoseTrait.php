@@ -77,10 +77,9 @@ trait DiagnoseTrait {
       if (isset($setting['status'])) {
         $setting['status'] = ['ok' => '✅', 'error' => '❌'][$setting['status']];
         $logger->notice('{label}: {info} {status}', $setting);
+        continue;
       }
-      else {
-        $logger->notice('{label}: {info}', $setting);
-      }
+      $logger->notice('{label}: {info}', $setting);
     }
   }
 
@@ -89,31 +88,32 @@ trait DiagnoseTrait {
    *
    * @SuppressWarnings(PHPMD.CyclomaticComplexity)
    * @SuppressWarnings(PHPMD.NPathComplexity)
+   * @SuppressWarnings(PHPMD.StaticAccess)
    */
   public function verifyYamlFiles(string $drupalRoot, LoggerInterface $logger): void {
-    $pantheon_yml_contents = '';
+    $yml_contents = '';
     if (file_exists($drupalRoot . '/pantheon.yml')) {
-      $pantheon_yml_contents = file_get_contents($drupalRoot . '/pantheon.yml');
+      $yml_contents = file_get_contents($drupalRoot . '/pantheon.yml');
     }
     elseif (file_exists($drupalRoot . '/../pantheon.yml')) {
-      $pantheon_yml_contents = file_get_contents($drupalRoot . '/../pantheon.yml');
+      $yml_contents = file_get_contents($drupalRoot . '/../pantheon.yml');
     }
-    $pantheon_upstream_yml_contents = '';
+    $upstream_contents = '';
     if (file_exists($drupalRoot . '/pantheon.upstream.yml')) {
-      $pantheon_upstream_yml_contents = file_get_contents($drupalRoot . '/pantheon.upstream.yml');
+      $upstream_contents = file_get_contents($drupalRoot . '/pantheon.upstream.yml');
     }
     elseif (file_exists($drupalRoot . '/../pantheon.upstream.yml')) {
-      $pantheon_upstream_yml_contents = file_get_contents($drupalRoot . '/../pantheon.upstream.yml');
+      $upstream_contents = file_get_contents($drupalRoot . '/../pantheon.upstream.yml');
     }
-    if (!$pantheon_yml_contents && !$pantheon_upstream_yml_contents) {
+    if (!$yml_contents && !$upstream_contents) {
       throw new \Exception('Unable to find pantheon.yml or pantheon.upstream.yml');
     }
-    $pantheon_yml = Yaml::parse($pantheon_yml_contents);
-    $pantheon_upstream_yml = Yaml::parse($pantheon_upstream_yml_contents);
+    $pantheon_yml = Yaml::parse($yml_contents);
+    $upstream_yml = Yaml::parse($upstream_contents);
     if (empty($pantheon_yml['search']['version'])) {
       // Merge from pantheon_upstream as fallback.
-      if (!empty($pantheon_upstream_yml['search']['version'])) {
-        $pantheon_yml['search']['version'] = $pantheon_upstream_yml['search']['version'];
+      if (!empty($upstream_yml['search']['version'])) {
+        $pantheon_yml['search']['version'] = $upstream_yml['search']['version'];
       }
     }
     if (empty($pantheon_yml['search']['version'])) {
