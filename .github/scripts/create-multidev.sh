@@ -22,31 +22,37 @@ fi
 
 # Create multidev from dev environment (inherits code, database, and Solr config).
 # If terminus fails its own health check, verify the environment and poll it here.
-if ! terminus multidev:create "$TERMINUS_SITE.dev" "$MULTIDEV"; then
-  echo "multidev:create returned an error, verifying the environment directly..."
+create_multidev() {
+  local ENV="$1"
+  if ! terminus multidev:create "$TERMINUS_SITE.dev" "$ENV"; then
+    echo "multidev:create returned an error, verifying the environment directly..."
 
-  if ! terminus multidev:list "$TERMINUS_SITE" --format=list | grep -q "^$MULTIDEV$"; then
-    echo "Environment $MULTIDEV was not created."
-    exit 1
-  fi
-
-  HEALTHCHECK_URL="$(terminus env:view "$TERMINUS_SITE.$MULTIDEV" --print)pantheon_healthcheck"
-  echo "Polling $HEALTHCHECK_URL"
-  HEALTHY=0
-  for _ in $(seq 1 12); do
-    if [ "$(curl -s -o /dev/null -w '%{http_code}' "$HEALTHCHECK_URL")" = "200" ]; then
-      HEALTHY=1
-      break
+    if ! terminus multidev:list "$TERMINUS_SITE" --format=list | grep -q "^$ENV$"; then
+      echo "Environment $ENV was not created."
+      exit 1
     fi
-    sleep 10
-  done
 
-  if [ "$HEALTHY" -ne 1 ]; then
-    echo "Environment $MULTIDEV did not respond to the health check."
-    exit 1
+    local HEALTHCHECK_URL
+    HEALTHCHECK_URL="$(terminus env:view "$TERMINUS_SITE.$ENV" --print)pantheon_healthcheck"
+    echo "Polling $HEALTHCHECK_URL"
+    local HEALTHY=0
+    for _ in $(seq 1 12); do
+      if [ "$(curl -s -o /dev/null -w '%{http_code}' "$HEALTHCHECK_URL")" = "200" ]; then
+        HEALTHY=1
+        break
+      fi
+      sleep 10
+    done
+
+    if [ "$HEALTHY" -ne 1 ]; then
+      echo "Environment $ENV did not respond to the health check."
+      exit 1
+    fi
+    echo "Environment $ENV is healthy."
   fi
-  echo "Environment $MULTIDEV is healthy."
-fi
+}
+
+create_multidev "$MULTIDEV"
 
 # Clone the Pantheon site repo so we can push composer changes
 echo "Getting Pantheon git URL..."
@@ -142,5 +148,5 @@ echo "Creating parity multidev: $PARITY_ENV"
 if terminus multidev:list "$TERMINUS_SITE" --format=list | grep -q "^$PARITY_ENV$"; then
   terminus multidev:delete "$TERMINUS_SITE.$PARITY_ENV" --delete-branch --yes
 fi
-terminus multidev:create "$TERMINUS_SITE.dev" "$PARITY_ENV"
+create_multidev "$PARITY_ENV"
 echo "PARITY_ENV=$PARITY_ENV" >> "$GITHUB_ENV_FILE"
