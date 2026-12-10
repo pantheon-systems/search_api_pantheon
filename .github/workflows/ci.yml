@@ -91,7 +91,6 @@ jobs:
       SOLR_VERSION: ${{ matrix.solr-version }}
       TERMINUS_SITE: ${{ matrix.drupal-version == 10 && vars.PANTHEON_SITE_D10 || matrix.drupal-version == 11 && vars.PANTHEON_SITE_D11 || vars.PANTHEON_SITE_D12 }}
       TERMINUS_TOKEN: ${{ secrets.TERMINUS_TOKEN }}
-      TERMINUS_VERSION: ${{ matrix.php-version < '8.2' && '3.6.2' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -111,7 +110,7 @@ jobs:
         uses: pantheon-systems/terminus-github-actions@b0a005d0e886678b25cb6cd7833cf8d8cf779900 # v1.2.9
         with:
           pantheon-machine-token: ${{env.TERMINUS_TOKEN}}
-          terminus-version: ${{env.TERMINUS_VERSION}}
+          terminus-version: ${{ matrix.php-version < '8.2' && '3.6.2' || '' }}
       
       - name: Verify Terminus auth                                                                                                            
         run: terminus auth:whoami 
