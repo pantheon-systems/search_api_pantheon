@@ -62,7 +62,7 @@ These are Pantheon infrastructure issues, not script bugs:
 
 ### drupal.org Mirror
 
-The `mirror_do` job pushes branches to drupal.org. Feature branches may fail if the drupal.org remote has diverged. This only matters for release branches (`8.x`).
+The `mirror_do` job pushes branches to drupal.org. Feature branches may fail if the drupal.org remote has diverged. This only matters for release branches (`8.x`). Mirrored copies of deleted GitHub branches are not removed automatically; see "Cleaning up mirrored branches" in `docs/CONTRIBUTING.md`.
 
 ### Pre-baked Dev Environment
 
