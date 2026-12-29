@@ -8,7 +8,7 @@ CURRENT_ENV="${1:-}" # e.g. "d10p81s8-25" (skip this one, it's the current run)
 MAX_AGE_HOURS=72
 
 # Matches CI-generated multidev names like d10p81s8-25, d11p83s9-31
-CI_PATTERN='^(d[0-9]+p[0-9]+s[0-9]+|[0-9]+s[0-9]+)-[0-9]+'
+CI_PATTERN='^(d[0-9]+p[0-9]+s[0-9]+|[0-9]+s[0-9]+)[-b][0-9]+'
 
 if [[ -z "$TERMINUS_SITE" ]]; then
   echo "::error::TERMINUS_SITE must be set."
@@ -22,7 +22,7 @@ CUTOFF=$((NOW - MAX_AGE_HOURS * 3600))
 MULTIDEVS=$(terminus multidev:list "$TERMINUS_SITE" --format=json 2>/dev/null || echo "{}")
 
 for env in $(echo "$MULTIDEVS" | jq -r 'keys[]' 2>/dev/null); do
-  # Skip the current run's multidev (protected from both prefix and age-based deletion).
+  # Skip the current run's multidev (protected from age-based deletion).
   # On success, the "Delete current multidev" CI step already removed it.
   # On failure, we want it to persist for investigation.
   if [[ "$env" == "$CURRENT_ENV" ]]; then
