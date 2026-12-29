@@ -56,7 +56,7 @@ terminus drush "$SITE_ENV" -- ev "
   \$index->save();
   echo 'Index configured' . PHP_EOL;
 "
-terminus drush "$SITE_ENV" -- config:set search_api.server.pantheon_search backend_config.connector_config.http_method POST -y
+terminus drush "$SITE_ENV" -- ev "\Drupal::configFactory()->getEditable('search_api.server.pantheon_search')->set('backend_config.connector_config.http_method', 'POST')->save();"
 echo "::endgroup::"
 
 # Post schema. The module retries transient 502s/timeouts internally (SITE-5775).
@@ -80,7 +80,8 @@ if [ "$NODE_COUNT" = "0" ] || [ -z "$NODE_COUNT" ]; then
   exit 1
 fi
 echo "::notice::Found $NODE_COUNT field_test node(s)"
-terminus drush "$SITE_ENV" -- search-api:index primary
+# Indexes through the PHP API until the contrib Search API module ports search-api:index to Drush 15 (dr).
+terminus drush "$SITE_ENV" -- ev "echo 'Indexed items: ' . \Drupal\search_api\Entity\Index::load('primary')->indexItems() . PHP_EOL;"
 sleep 5
 echo "::endgroup::"
 

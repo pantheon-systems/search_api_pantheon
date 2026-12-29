@@ -13,6 +13,11 @@ fi
 SITE_ENV="${TERMINUS_SITE}.${MULTIDEV_ENV}"
 FAILED=0
 
+# Counts and indexes through the PHP API until the contrib Search API module (drupal.org/project/search_api) ports its Drush commands to Drush 15 (dr).
+tracked_items() {
+  terminus drush "$SITE_ENV" -- ev "echo 'TRACKED=' . \Drupal\search_api\Entity\Index::load('primary')->getTrackerInstance()->getTotalItemsCount() . PHP_EOL;" | sed -n 's/^TRACKED=//p'
+}
+
 # Solr may not be immediately available after multidev creation/code push.
 # Poll until the select query returns results (up to ~2.5 minutes).
 echo "::group::Wait for Solr readiness"
@@ -46,7 +51,7 @@ echo "::endgroup::"
 
 # Count pre-existing content (inherited from dev environment)
 echo "::group::Generate test content"
-BEFORE=$(terminus drush "$SITE_ENV" -- sapi-s primary --fields=total --format=string 2>/dev/null || echo "0")
+BEFORE=$(tracked_items)
 echo "Pre-existing tracked items: $BEFORE"
 
 # Generate test content with core entity API (devel_generate is not Drupal 12 compatible)
@@ -59,13 +64,13 @@ terminus drush "$SITE_ENV" -- ev "
     \Drupal\node\Entity\Node::create(['type' => 'ci_test', 'title' => 'CI Generated Node ' . \$i, 'status' => 1])->save();
   }
 "
-terminus drush "$SITE_ENV" -- search-api:index primary
+terminus drush "$SITE_ENV" -- ev "echo 'Indexed items: ' . \Drupal\search_api\Entity\Index::load('primary')->indexItems() . PHP_EOL;"
 EXPECTED=$((BEFORE + 5))
 echo "::endgroup::"
 
 # Verify Drupal's Search API tracked the generated content
 echo "::group::Verify Search API index"
-INDEXED=$(terminus drush "$SITE_ENV" -- sapi-s primary --fields=total --format=string)
+INDEXED=$(tracked_items)
 if [ "$INDEXED" != "$EXPECTED" ]; then
   echo "::error::Search API reports $INDEXED indexed documents, expected $EXPECTED ($BEFORE pre-existing + 5 generated)"
   terminus drush "$SITE_ENV" -- sapd
