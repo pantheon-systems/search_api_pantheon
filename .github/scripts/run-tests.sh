@@ -13,7 +13,7 @@ fi
 SITE_ENV="${TERMINUS_SITE}.${MULTIDEV_ENV}"
 FAILED=0
 
-# The contrib Search API module (drupal.org/project/search_api) has not ported its Drush commands to Drush 15 (dr) yet, so count and index through its PHP API until it does.
+# Counts and indexes through the PHP API until the contrib Search API module (drupal.org/project/search_api) ports its Drush commands to Drush 15 (dr).
 tracked_items() {
   terminus drush "$SITE_ENV" -- ev "echo 'TRACKED=' . \Drupal\search_api\Entity\Index::load('primary')->getTrackerInstance()->getTotalItemsCount() . PHP_EOL;" | sed -n 's/^TRACKED=//p'
 }
