@@ -17,6 +17,20 @@ module. The module is mirrored to
      Drupal, PHP and Solr combination.
    - `mirror_do`: pushes the branch to drupal.org after the tests pass.
 
+### Cleaning up mirrored branches
+
+`mirror_do` pushes every branch to drupal.org, but it only pushes and never
+deletes. When you delete a feature branch on GitHub (for example after a merge),
+the mirrored copy stays on drupal.org. Prune it afterwards with
+[`prune-dorg-branches.sh`](https://github.com/pantheon-systems/scratchpad/blob/main/pwtyler/site-5788-dorg-mirror-cleanup/prune-dorg-branches.sh).
+Run `prune-dorg-branches.sh search_api_pantheon search_api_pantheon` for a
+dry-run list of stale branches. Deleting them needs drupal.org maintainer
+access.
+
+If a push is rejected as non-fast-forward, the drupal.org branch has diverged
+from GitHub, for example after a force push. The mirror fails for that branch
+until a drupal.org maintainer deletes or resets it.
+
 ### Exception: a new pre-release alongside the stable release
 
 Use this when you have to maintain two releases at the same time: the stable
