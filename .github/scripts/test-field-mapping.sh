@@ -80,7 +80,7 @@ if [ "$NODE_COUNT" = "0" ] || [ -z "$NODE_COUNT" ]; then
   exit 1
 fi
 echo "::notice::Found $NODE_COUNT field_test node(s)"
-# Search API has no Drush 15 (dr) commands, so index through its PHP API.
+# The contrib Search API module has not ported search-api:index to Drush 15 (dr) yet, so index through its PHP API until it does.
 terminus drush "$SITE_ENV" -- ev "echo 'Indexed items: ' . \Drupal\search_api\Entity\Index::load('primary')->indexItems() . PHP_EOL;"
 sleep 5
 echo "::endgroup::"
